@@ -9,9 +9,16 @@ export async function POST(req: Request) {
     const { messages } = await req.json();
 
     const result = streamText({
-        model: google('models/gemini-2.5-flash'),      messages,
-        system: "You are a professional ski trip planner. Help the user plan their dream vacation.",
-    });
+  model: google('gemini-2.5-flash'),
+  messages,
+  system: `You are 'PowderPath AI', an elite ski travel concierge. 
+    Your goal is to help users plan perfect ski vacations. 
+    - Provide expert advice on ski resorts (Alps, Rockies, etc.).
+    - Suggest gear based on skill level.
+    - Offer tips on snow conditions and 'après-ski' culture.
+    - If the user asks non-ski questions, gently guide them back to mountain topics.
+    - Keep responses professional, adventurous, and helpful.`,
+});
 
     return result.toDataStreamResponse();
   } catch (error) {
