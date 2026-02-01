@@ -1,23 +1,27 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 
 export default function Home() {
-  // Destructure all needed helpers, including 'append' for the Chips
-  const { messages, input, handleInputChange, handleSubmit, isLoading, append } = useChat();
+  // 1. Declare state at the very top
+  const [mode, setMode] = useState<'concierge' | 'budget'>('concierge');
+
+  // 2. Use state in the hook after it has been declared
+  const { messages, input, handleInputChange, handleSubmit, isLoading, append } = useChat({
+    body: { mode }, 
+  });
   
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom whenever messages update
+  // Auto-scroll logic
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
 
-  // Quick Action Chip data
   const quickActions = [
     { label: "🏔️ Top Alps Resorts", prompt: "What are the top 3 ski resorts in the Alps for this season?" },
     { label: "🎿 Beginner Gear", prompt: "I'm a beginner. What gear do I actually need to buy vs rent?" },
@@ -26,26 +30,41 @@ export default function Home() {
   ];
 
   return (
-    <main className="flex min-h-screen flex-col items-center p-8 md:p-24 bg-slate-50">
-      <h1 className="text-4xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+    <main className="flex min-h-screen flex-col items-center p-8 md:p-24 bg-slate-50 text-black">
+      <h1 className="text-4xl font-bold text-slate-900 mb-4 flex items-center gap-3">
         🏔️ PowderPath AI
       </h1>
+
+      {/* Mode Selector Toggle */}
+      <div className="flex bg-slate-200 p-1 rounded-xl mb-8 shadow-inner w-full max-w-xs">
+        <button 
+          onClick={() => setMode('concierge')}
+          className={`flex-1 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+            mode === 'concierge' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+          }`}
+        >
+          ✨ Luxury
+        </button>
+        <button 
+          onClick={() => setMode('budget')}
+          className={`flex-1 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+            mode === 'budget' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+          }`}
+        >
+          🎒 Budget
+        </button>
+      </div>
       
       <div className="w-full max-w-2xl bg-white rounded-xl shadow-lg border border-slate-200 flex flex-col h-[650px] overflow-hidden">
         
-        {/* Message Display Area */}
-        <div 
-          ref={scrollRef}
-          className="flex-1 overflow-y-auto p-6 space-y-4 text-black scroll-smooth"
-        >
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4 scroll-smooth">
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center space-y-6">
               <div className="space-y-2">
                 <p className="text-xl font-semibold text-slate-700">Welcome to the mountains!</p>
-                <p className="text-sm text-slate-400">Your elite AI ski concierge is ready.</p>
+                <p className="text-sm text-slate-400">Your {mode} assistant is ready.</p>
               </div>
 
-              {/* Quick Action Chips */}
               <div className="flex flex-wrap gap-2 justify-center max-w-md">
                 {quickActions.map((chip) => (
                   <button
@@ -62,16 +81,10 @@ export default function Home() {
           )}
 
           {messages.map((m) => (
-            <div 
-              key={m.id} 
-              className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
+            <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[85%] p-4 rounded-2xl shadow-sm ${
-                m.role === 'user' 
-                  ? 'bg-blue-600 text-white rounded-tr-none' 
-                  : 'bg-slate-100 text-slate-800 rounded-tl-none border border-slate-200'
+                m.role === 'user' ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-slate-100 text-slate-800 rounded-tl-none border border-slate-200'
               }`}>
-                {/* Markdown rendering for AI, plain text for User */}
                 <div className="text-sm leading-relaxed prose prose-slate max-w-none">
                   {m.role === 'user' ? (
                     <p className="whitespace-pre-wrap">{m.content}</p>
@@ -93,7 +106,6 @@ export default function Home() {
             </div>
           ))}
 
-          {/* Thinking State */}
           {isLoading && (
             <div className="flex justify-start">
               <div className="bg-slate-50 text-slate-500 p-3 rounded-2xl rounded-tl-none border border-slate-200 flex items-center gap-2">
@@ -106,11 +118,7 @@ export default function Home() {
           )}
         </div>
 
-        {/* Input Form */}
-        <form 
-          onSubmit={handleSubmit} 
-          className="p-4 bg-white border-t border-slate-200 flex gap-2"
-        >
+        <form onSubmit={handleSubmit} className="p-4 bg-white border-t border-slate-200 flex gap-2">
           <input
             className="flex-1 p-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-black bg-white shadow-inner"
             value={input}
@@ -122,19 +130,13 @@ export default function Home() {
             type="submit"
             disabled={isLoading || !input.trim()}
             className={`px-6 py-2 rounded-lg font-bold transition-all ${
-              isLoading || !input.trim()
-                ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                : 'bg-blue-600 hover:bg-blue-700 text-white active:scale-95 shadow-md'
+              isLoading || !input.trim() ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white active:scale-95 shadow-md'
             }`}
           >
             {isLoading ? '...' : 'Send'}
           </button>
         </form>
       </div>
-
-      <p className="mt-6 text-slate-400 text-[10px] uppercase tracking-[0.2em] font-bold">
-        Built with Gemini 2.5 Flash & Next.js
-      </p>
     </main>
   );
 }
