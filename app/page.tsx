@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 
 export default function Home() {
   // Get chat helpers from the AI SDK
-  const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat();
+  const { messages, input, handleInputChange, handleSubmit, isLoading, append } = useChat();
   
   // Reference for the scrollable message container
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -34,6 +34,27 @@ export default function Home() {
             <div className="text-center text-slate-400 mt-20">
               <p className="text-lg">Welcome to the mountains!</p>
               <p className="text-sm">Ask me about resorts, gear, or snow conditions.</p>
+            </div>
+          )}
+
+          {/* Quick Action Chips - Only show when no messages exist */}
+          {messages.length === 0 && (
+            <div className="flex flex-wrap gap-2 justify-center mt-6">
+              {[
+                { label: "🏔️ Top Resorts in the Alps", prompt: "What are the top 3 ski resorts in the Alps for this season?" },
+                { label: "🎿 Beginner Gear Guide", prompt: "I'm a beginner. What gear do I actually need to buy vs rent?" },
+                { label: "❄️ Best Snow Right Now", prompt: "Which regions currently have the best snow conditions?" },
+                { label: "🍕 Après-ski Tips", prompt: "Tell me about the best après-ski spots in Val Thorens." }
+              ].map((chip) => (
+                <button
+                  key={chip.label}
+                  onClick={() => append({ role: 'user', content: chip.prompt })}
+                  disabled={isLoading}
+                  className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-full text-xs font-semibold transition-all hover:shadow-sm active:scale-95"
+                >
+                  {chip.label}
+                </button>
+              ))}
             </div>
           )}
 
